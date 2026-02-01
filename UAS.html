@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>UAS Algoritma Pemrograman</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f8;
+            padding: 20px;
+        }
+        input, button {
+            margin: 5px;
+            padding: 6px;
+        }
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            margin-top: 15px;
+        }
+        th, td {
+            border: 1px solid #aaa;
+            padding: 8px;
+            text-align: center;
+        }
+        th {
+            background: #dbeafe;
+        }
+    </style>
+</head>
+<body>
+
+<h2>Aplikasi Data Nilai Mahasiswa</h2>
+
+<!-- FORM INPUT -->
+<h3>Input Data Mahasiswa</h3>
+<input type="text" id="nim" placeholder="NIM">
+<input type="text" id="nama" placeholder="Nama"><br>
+
+<b>Mata Kuliah 1</b><br>
+<input type="number" id="m1t"> Tugas
+<input type="number" id="m1u"> UTS
+<input type="number" id="m1a"> UAS<br>
+
+<b>Mata Kuliah 2</b><br>
+<input type="number" id="m2t"> Tugas
+<input type="number" id="m2u"> UTS
+<input type="number" id="m2a"> UAS<br>
+
+<b>Mata Kuliah 3</b><br>
+<input type="number" id="m3t"> Tugas
+<input type="number" id="m3u"> UTS
+<input type="number" id="m3a"> UAS<br>
+
+<button onclick="tambahMahasiswa()">Tambah Data</button>
+<button onclick="urutkanData()">Urutkan Nilai</button>
+
+<hr>
+ 
+<!-- PENCARIAN -->
+<h3>Cari Mahasiswa (NIM)</h3>
+<input type="text" id="cariNIM">
+<button onclick="cariMahasiswa()">Cari</button>
+<p id="hasilCari"></p>
+
+<!-- TABEL OUTPUT -->
+<h3>Data Mahasiswa</h3>
+<table>
+    <thead>
+        <tr>
+            <th>NIM</th>
+            <th>Nama</th>
+            <th>Rata-rata</th>
+            <th>Grade</th>
+        </tr>
+    </thead>
+    <tbody id="tabelData"></tbody>
+</table>
+
+<script>
+    let mahasiswa = [];
+
+    // ===== REKURSIF =====
+    function totalNilaiRekursif(matriks, i = 0, j = 0) {
+        if (i === matriks.length) return 0;
+        if (j === matriks[i].length)
+            return totalNilaiRekursif(matriks, i + 1, 0);
+        return matriks[i][j] + totalNilaiRekursif(matriks, i, j + 1);
+    }
+
+    // ===== HITUNG RATA-RATA =====
+    function hitungRataRata(matriks) {
+        let total = totalNilaiRekursif(matriks);
+        let jumlah = matriks.length * matriks[0].length;
+        return total / jumlah;
+    }
+
+    // ===== GRADE =====
+    function tentukanGrade(rata) {
+        if (rata >= 85) return "A";
+        else if (rata >= 70) return "B";
+        else if (rata >= 60) return "C";
+        else return "D";
+    }
+
+    // ===== TAMBAH DATA =====
+    function tambahMahasiswa() {
+        let data = {
+            nim: nim.value,
+            nama: nama.value,
+            nilai: [
+                [Number(m1t.value), Number(m1u.value), Number(m1a.value)],
+                [Number(m2t.value), Number(m2u.value), Number(m2a.value)],
+                [Number(m3t.value), Number(m3u.value), Number(m3a.value)]
+            ]
+        };
+        mahasiswa.push(data);
+        simpanKeArsip();
+        tampilkanData();
+    }
+
+    // ===== TAMPILKAN DATA =====
+    function tampilkanData() {
+        let html = "";
+        for (let i = 0; i < mahasiswa.length; i++) {
+            let rata = hitungRataRata(mahasiswa[i].nilai);
+            let grade = tentukanGrade(rata);
+            html += `
+                <tr>
+                    <td>${mahasiswa[i].nim}</td>
+                    <td>${mahasiswa[i].nama}</td>
+                    <td>${rata.toFixed(2)}</td>
+                    <td>${grade}</td>
+                </tr>`;
+        }
+        tabelData.innerHTML = html;
+    }
+
+    // ===== SORTING (BUBBLE SORT) =====
+    function urutkanData() {
+        for (let i = 0; i < mahasiswa.length - 1; i++) {
+            for (let j = 0; j < mahasiswa.length - i - 1; j++) {
+                if (
+                    hitungRataRata(mahasiswa[j].nilai) <
+                    hitungRataRata(mahasiswa[j + 1].nilai)
+                ) {
+                    let temp = mahasiswa[j];
+                    mahasiswa[j] = mahasiswa[j + 1];
+                    mahasiswa[j + 1] = temp;
+                }
+            }
+        }
+        tampilkanData();
+    }
+
+    // ===== SEARCHING =====
+    function cariMahasiswa() {
+        let cari = cariNIM.value;
+        for (let i = 0; i < mahasiswa.length; i++) {
+            if (mahasiswa[i].nim === cari) {
+                hasilCari.innerHTML =
+                    "Ditemukan: " + mahasiswa[i].nama;
+                return;
+            }
+        }
+        hasilCari.innerHTML = "Data tidak ditemukan";
+    }
+
+    // ===== LOCAL STORAGE =====
+    function simpanKeArsip() {
+        localStorage.setItem("dataMahasiswa", JSON.stringify(mahasiswa));
+    }
+
+    function muatDariArsip() {
+        let data = localStorage.getItem("dataMahasiswa");
+        if (data) {
+            mahasiswa = JSON.parse(data);
+            tampilkanData();
+        }
+    }
+
+    muatDariArsip();
+</script>
+
+</body>
+</html>
